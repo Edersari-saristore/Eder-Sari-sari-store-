@@ -14,8 +14,9 @@ main{max-width:900px;margin:22px auto;padding:0 14px 35px}
 h2{font-size:17px;color:var(--green);margin:0 0 5px}.hint{font-size:12px;color:var(--muted);margin-bottom:13px}
 .search-wrap{position:relative}
 input{font:inherit}
-#search{width:100%;padding:14px 14px;border:1px solid #d8ddcf;border-radius:11px;font-size:16px;outline:none;background:white}
-#search:focus,#cash:focus{border-color:var(--green2);box-shadow:0 0 0 3px #37664e18}
+#search,#customerName{width:100%;padding:14px 14px;border:1px solid #d8ddcf;border-radius:11px;font-size:16px;outline:none;background:white}
+#customerName{margin-bottom:9px}
+#search:focus,#cash:focus,#customerName:focus{border-color:var(--green2);box-shadow:0 0 0 3px #37664e18}
 #suggestions{display:none;position:absolute;z-index:3;top:calc(100% + 5px);left:0;right:0;background:white;border:1px solid var(--line);border-radius:11px;box-shadow:0 12px 28px #18291c20;max-height:300px;overflow:auto}
 .suggestion{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;padding:12px;border:0;border-bottom:1px solid #f0eee7;background:white;text-align:left;cursor:pointer}
 .suggestion:last-child{border-bottom:0}.suggestion:hover,.suggestion:focus{background:#f2f5ee}.sname{font-size:13px;font-weight:650}.sprice{font-size:13px;font-weight:800;color:var(--green);white-space:nowrap}
@@ -39,9 +40,10 @@ details summary{cursor:pointer;font-size:14px;font-weight:750;color:var(--green)
 <header><h1>Eder Sari-sari Store</h1><p>Simple product price list & customer calculator</p></header>
 <main>
 <section class="panel">
-<h2>Add customer purchases</h2>
-<div class="hint">Type a product name. Choose a suggestion, then enter its quantity.</div>
-<div class="search-wrap"><input id="search" type="text" placeholder="Search product (e.g. pancit, vetsin, tuna)..." autocomplete="off"><div id="suggestions"></div></div>
+<h2>Add product</h2>
+<div class="hint">Enter the customer name, then choose products from the suggestions.</div>
+<input id="customerName" type="text" placeholder="Add customer name (optional)" autocomplete="off">
+<div class="search-wrap"><input id="search" type="text" placeholder="Add product..." autocomplete="off"><div id="suggestions"></div></div>
 </section>
 <section class="panel">
 <div class="cart-head"><div><h2>Customer's items</h2><div class="hint" style="margin:3px 0 0">Each item is calculated separately.</div></div><button class="clear" id="clear">Clear all</button></div>
@@ -50,7 +52,7 @@ details summary{cursor:pointer;font-size:14px;font-weight:750;color:var(--green)
 <div class="totalrow"><span>Gross total / Amount due</span><strong id="total">₱0.00</strong></div>
 <div class="cashrow"><label for="cash">Cash received (optional)</label><input id="cash" type="number" min="0" step="0.01" placeholder="Enter customer's payment"></div>
 <div class="change"><span>Change</span><strong id="change">₱0.00</strong></div>
-<div class="actions"><button class="btn btn-secondary" id="copy">Copy total</button><button class="btn btn-primary" id="receiptBtn">Print receipt</button></div>
+<div class="actions"><button class="btn btn-secondary" id="copy">Copy total</button><button class="btn btn-secondary" id="saveReceiptBtn">Save image</button><button class="btn btn-primary" id="receiptBtn">Print receipt</button></div>
 </div>
 </section>
 <section class="panel">
@@ -63,6 +65,7 @@ details summary{cursor:pointer;font-size:14px;font-weight:750;color:var(--green)
 <div class="small-note">A simple calculator only. No account, database, inventory, or sales records.</div>
 </main>
 <div id="receipt" style="display:none"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script>
 const PRODUCTS=[{"id": 1, "name": "Aji-no-moto Vetsin", "price": 5, "aliases": ["ajinomoto", "aji no moto", "vetsin", "msg"]}, {"id": 2, "name": "Alpine Reconstituted Evaporated Full Cream Milk 140mL", "price": 46, "aliases": ["alpine", "evaporated milk", "milk"]}, {"id": 3, "name": "Amoxicillin Moxyflor Antibacterial (Penicillin) 60mL", "price": 40, "aliases": ["moxyflor", "amoxicillin"]}, {"id": 4, "name": "Ambroxitil Max 5g", "price": 32, "aliases": ["ambroxitil"]}, {"id": 5, "name": "Amtyl 500", "price": 17, "aliases": ["amtyl"]}, {"id": 6, "name": "Argentina Beef Loaf 150g", "price": 27, "aliases": ["argentina", "beef loaf"]}, {"id": 7, "name": "Astig", "price": 12, "aliases": []}, {"id": 8, "name": "Baby Wipes, Infant Hand Products Wer Wipes", "price": 20, "aliases": ["baby wipes", "wipes"]}, {"id": 9, "name": "Bandaid", "price": 1, "aliases": ["band aid", "band-aid"]}, {"id": 10, "name": "Barbecue Vegetarian Beef Steak (Latiao) - 1 piece", "price": 4, "aliases": ["latiao", "barbecue stick", "bbq"]}, {"id": 11, "name": "Birch Tree 300g", "price": 102, "aliases": ["birchtree", "birch tree"]}, {"id": 12, "name": "Blade", "price": 5, "aliases": ["razor blade"]}, {"id": 13, "name": "Cal Cheese Wafer", "price": 15, "aliases": ["cal cheese", "wafer"]}, {"id": 14, "name": "Century Tuna Flakes in Oil 155g", "price": 43, "aliases": ["century tuna", "tuna flakes"]}, {"id": 15, "name": "Century Tuna Hot and Spicy 155g", "price": 43, "aliases": ["century tuna spicy", "hot spicy tuna"]}, {"id": 16, "name": "Cetirizine Hydrochloride Cetrisaph-5 Antihistamine 60mL", "price": 40, "aliases": ["cetrisaph", "cetirizine", "antihistamine"]}, {"id": 17, "name": "Cheese Ring 22g", "price": 10, "aliases": ["cheese rings"]}, {"id": 18, "name": "Cheesecake", "price": 10, "aliases": []}, {"id": 19, "name": "Chicharon 10g", "price": 7, "aliases": ["chicharron"]}, {"id": 20, "name": "Cola Ice Candy", "price": 5, "aliases": ["cola", "ice candy"]}, {"id": 21, "name": "Cow Bell Condensarap 374g", "price": 48, "aliases": ["cowbell", "condensarap"]}, {"id": 22, "name": "Crispy Patata Baked Potato Flavor 24g", "price": 10, "aliases": ["crispy patata", "potato chips"]}, {"id": 23, "name": "Dorren Sweetened Condensed Creamer 390g", "price": 52, "aliases": ["dorren", "condensed creamer"]}, {"id": 24, "name": "Doxylak", "price": 13, "aliases": []}, {"id": 25, "name": "Fita", "price": 8, "aliases": []}, {"id": 26, "name": "Filipino Sunlight Pure Cornstarch", "price": 4, "aliases": ["corn starch", "cornstarch", "sunlight"]}, {"id": 27, "name": "Fresta Sweetened Condensed Creamer 380g", "price": 47, "aliases": ["fresta 380g"]}, {"id": 28, "name": "Fresta Sweetened Condensed Creamer 1kg", "price": 105, "aliases": ["fresta 1kg"]}, {"id": 29, "name": "Fudgee Bar", "price": 10, "aliases": ["fudgee"]}, {"id": 30, "name": "Go Cup Lucky Me Batchoy 40g", "price": 28, "aliases": ["lucky me batchoy", "batchoy cup"]}, {"id": 31, "name": "Herbal Menthol Oil 60mL", "price": 70, "aliases": ["menthol oil", "herbal oil"]}, {"id": 32, "name": "Honey Graham Crackers", "price": 50, "aliases": ["graham", "honey graham"]}, {"id": 33, "name": "Ice Pop", "price": 5, "aliases": ["ice candy", "ice pop"]}, {"id": 34, "name": "Italian Wafer Wafello", "price": 15, "aliases": ["wafello", "italian wafer"]}, {"id": 35, "name": "Knorr Beef Broth Cube", "price": 10, "aliases": ["knorr beef", "beef cube"]}, {"id": 36, "name": "Knorr Chicken Broth Cube", "price": 10, "aliases": ["knorr chicken", "chicken cube"]}, {"id": 37, "name": "Knorr Pork Broth Cube", "price": 10, "aliases": ["knorr pork", "pork cube"]}, {"id": 38, "name": "Knorr Shrimp Broth Cube", "price": 10, "aliases": ["knorr shrimp", "shrimp cube"]}, {"id": 39, "name": "Lava Cake", "price": 8, "aliases": []}, {"id": 40, "name": "Levamisole Hydrochloride Latigo-1000", "price": 11, "aliases": ["latigo", "levamisole"]}, {"id": 41, "name": "Lighter", "price": 10, "aliases": []}, {"id": 42, "name": "Lucky 7 Karne Norte (Corned Beef) 150g", "price": 26, "aliases": ["lucky 7 corned beef", "karne norte", "corned beef"]}, {"id": 43, "name": "Lucky 7 Sardines 155g", "price": 24, "aliases": ["lucky 7 sardines"]}, {"id": 44, "name": "Lucky 7 Sardines Hot 155g", "price": 25, "aliases": ["hot sardines", "lucky 7 hot"]}, {"id": 45, "name": "Lucky Me Chicken na Chicken 50g", "price": 12, "aliases": ["lucky me chicken", "chicken na chicken"]}, {"id": 46, "name": "Lucky Me Go Cup Bulalo", "price": 28, "aliases": ["bulalo cup", "go cup bulalo"]}, {"id": 47, "name": "Lucky Me Spicy Labuyo Beef 50g", "price": 13, "aliases": ["spicy labuyo", "lucky me beef"]}, {"id": 48, "name": "Mariko Sardines 155g", "price": 26, "aliases": ["mariko"]}, {"id": 49, "name": "Match / Posporo", "price": 4, "aliases": ["posporo", "matches"]}, {"id": 50, "name": "Mega Prime Tropical Fruit Cocktail 822g", "price": 110, "aliases": ["mega prime", "fruit cocktail"]}, {"id": 51, "name": "Milkbar", "price": 10, "aliases": []}, {"id": 52, "name": "Oishi Marty's Crackling 26g", "price": 10, "aliases": ["martys", "marty's", "crackling"]}, {"id": 53, "name": "Oishi Prawn Crackers Spicy 24g", "price": 10, "aliases": ["oishi prawn", "prawn crackers"]}, {"id": 54, "name": "Pancit Canton Extra Hot Chili 60g", "price": 15, "aliases": ["extra hot", "pancit canton hot"]}, {"id": 55, "name": "Pancit Canton Kalamansi 60g", "price": 15, "aliases": ["kalamansi pancit canton"]}, {"id": 56, "name": "Permenthrin Piperonyl Butoxide D-Panthenol", "price": 20, "aliases": ["permenthrin", "permethrin"]}, {"id": 57, "name": "Piattos 18g", "price": 10, "aliases": []}, {"id": 58, "name": "Pritong Bangus Cracker", "price": 10, "aliases": ["bangus cracker"]}, {"id": 59, "name": "Premoxil", "price": 32, "aliases": []}, {"id": 60, "name": "Quickchow Beef 55g", "price": 12, "aliases": ["quick chow", "quickchow"]}, {"id": 61, "name": "Rebisco Crackers", "price": 8, "aliases": ["rebisco"]}, {"id": 62, "name": "Rebisco Marie Gold", "price": 8, "aliases": ["marie gold"]}, {"id": 63, "name": "Rebisco Pastillas Cream-Filled Cracker Sandwich", "price": 8, "aliases": ["pastillas rebisco"]}, {"id": 64, "name": "Regent Assorted Cake", "price": 10, "aliases": ["regent"]}, {"id": 65, "name": "Sanicare Cotton Rolls", "price": 10, "aliases": ["cotton", "cotton rolls"]}, {"id": 66, "name": "Super Crunch Nachos Hot & Spicy Beef Flavor 25g", "price": 10, "aliases": ["super crunch", "nachos"]}, {"id": 67, "name": "Tawas", "price": 15, "aliases": []}, {"id": 68, "name": "Today's Mixed Fruits 836g", "price": 117, "aliases": ["todays mixed fruits", "mixed fruits"]}, {"id": 69, "name": "Wow Ulam 155g", "price": 28, "aliases": ["wowulam", "wow ulam"]}];
 const money=n=>"₱"+Number(n||0).toLocaleString("en-PH",{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -114,14 +117,26 @@ document.getElementById("items").addEventListener("change",e=>{const el=e.target
 document.getElementById("cash").addEventListener("input",render);
 document.getElementById("clear").onclick=()=>{cart=[];document.getElementById("cash").value="";render();};
 document.getElementById("copy").onclick=async()=>{try{await navigator.clipboard.writeText("Eder Sari-sari Store total: "+money(total()));const b=document.getElementById("copy");b.textContent="Copied!";setTimeout(()=>b.textContent="Copy total",1300);}catch(e){alert("Total: "+money(total()));}};
-document.getElementById("receiptBtn").onclick=()=>{
- if(!cart.length){alert("Add at least one product first.");return;}
+function buildReceipt(){
+ if(!cart.length){alert("Add at least one product first.");return null;}
  const t=total(),cash=Number(document.getElementById("cash").value||0);
- const rows=cart.map(x=>{const p=PRODUCTS.find(y=>y.id===x.id);return `<tr><td>${esc(p.name)}<br><small>${x.qty} × ${money(p.price)}</small></td><td style="text-align:right">${money(p.price*x.qty)}</td></tr>`}).join("");
+ const customer=document.getElementById("customerName").value.trim();
+ const rows=cart.map(x=>{const p=PRODUCTS.find(y=>y.id===x.id);return `<tr><td style="padding:7px 0">${esc(p.name)}<br><small>${x.qty} × ${money(p.price)}</small></td><td style="text-align:right;padding:7px 0;white-space:nowrap">${money(p.price*x.qty)}</td></tr>`}).join("");
  const receipt=document.getElementById("receipt");
- receipt.innerHTML=`<div class="print-content" style="max-width:360px;margin:20px auto;font-family:monospace;color:#111"><center><h2>EDER SARI-SARI STORE</h2><p>Customer purchase summary</p><p>${new Date().toLocaleString()}</p></center><hr><table style="width:100%;border-collapse:collapse">${rows}</table><hr><p><b>GROSS TOTAL: <span style="float:right">${money(t)}</span></b></p>${cash>0?`<p>Cash: <span style="float:right">${money(cash)}</span></p><p>Change: <span style="float:right">${money(Math.max(0,cash-t))}</span></p>`:""}<hr><center>Thank you!</center></div>`;
+ receipt.innerHTML=`<div class="print-content" style="width:360px;max-width:100%;padding:22px;background:#fff;margin:0 auto;font-family:monospace;color:#111;font-size:13px"><center><h2 style="color:#111;margin:0 0 8px">EDER SARI-SARI STORE</h2><p style="margin:4px 0">Customer purchase summary</p><p style="margin:4px 0">${new Date().toLocaleString()}</p></center>${customer?`<p style="margin:12px 0 5px"><b>Customer:</b> ${esc(customer)}</p>`:""}<hr><table style="width:100%;border-collapse:collapse">${rows}</table><hr><p style="font-size:14px"><b>GROSS TOTAL: <span style="float:right">${money(t)}</span></b></p>${cash>0?`<p>Cash: <span style="float:right">${money(cash)}</span></p><p>Change: <span style="float:right">${money(Math.max(0,cash-t))}</span></p>`:""}<hr><center>Thank you!</center></div>`;
+ return receipt;
+}
+document.getElementById("receiptBtn").onclick=()=>{
+ const receipt=buildReceipt();if(!receipt)return;
+ receipt.style.display="block";
+ receipt.style.position="static";
  window.print();
+ receipt.style.display="none";
 };
-document.getElementById("catalog").innerHTML=PRODUCTS.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(p=>`<div class="catalog-row"><span>${esc(p.name)}</span><span>${money(p.price)}</span></div>`).join("");
-render();
-</script></body></html>
+document.getElementById("saveReceiptBtn").onclick=async()=>{
+ const receipt=buildReceipt();if(!receipt)return;
+ if(typeof html2canvas==="undefined"){alert("Receipt image tool could not load. Please check your internet connection and try again.");return;}
+ const content=receipt.querySelector(".print-content");
+ receipt.style.display="block";
+ receipt.style.position="fixed";
+ receipt.sty
